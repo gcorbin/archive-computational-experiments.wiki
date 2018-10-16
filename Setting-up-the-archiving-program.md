@@ -162,7 +162,9 @@ There are basically two solutions:
 1. The project is structured such that input data are always found in some constant path relative to the project. This works in principle, but only if input data can be copied around (i.e. if it is not too big)
 2. The project executable takes a named argument for the data path. For example, if this option is named --data-path we add the line 
 
-     append-arguments = --data-path=/home/path/to/data/
+[//]: # (end list) 
+
+    append-arguments = --data-path=/home/path/to/data/
 
 to the 'options' section. 
 With the append-arguments option any arguments can be appended to the argument list before running the project executable. 

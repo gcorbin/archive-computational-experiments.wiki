@@ -94,3 +94,29 @@ The [interpolation syntax](https://docs.python.org/3.7/library/configparser.html
 
 We are still not quite ready to go. The archiving program needs to have a list of _parameter files_ and a list of _input data files_. 
 
+### Parameter files
+Parameter files are typically simple text files or *.ini files that hold the program configuration. 
+This could be physical constants, program options, paths to data files, ...
+While experimenting with your project, you probably change them a lot. 
+Parameter files are **small**, i.e. on the order of a few KB. 
+In the context of this archiving program, this means two things:
+1. Parameter files will be **copied** to and from the archive.
+2. Even if parameter files are under version control, they are not considered part of the source code and therefore are excluded when checking if the repository is clean. This prevents frequent changes to those files to clutter the commit history.
+
+To tell the archiving program which files are parameters, create a file 'parameter-list.txt' in your project and put it under version control.  
+Actually, this file can be named anything you want and be placed anywhere in your project. 
+We simply need to put another line in the 'paths' section of our 'project.ini':
+
+    [paths]
+    # ...
+    parameter-list = ${top-path}parameter-list.txt
+
+The archiving program will now read a list of parameter files from this file. 
+The list is interpreted as a  **newline-separated** list of **relative** paths to parameter files, relative to the top-directory.
+Therefore it is probably best to put this file in the top-path of the project.
+
+In our example project, we have two parameter files: 'parameters.txt' and 'more-parameters.txt'. Thus the contents of 'parameter-list.txt' are:
+
+    param/parameters.txt
+    param/more-parameters.txt
+

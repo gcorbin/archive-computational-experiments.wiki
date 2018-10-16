@@ -1,5 +1,4 @@
-## Creating a new archive
-### Archive Structure
+# Archive Structure
 The Archives are organized as follows:
 Each project should have its own _archive_. 
 Each of those archives has a separate folder in the same directory as the main program. 
@@ -15,10 +14,12 @@ The directory should look like this:
     some-project/        # Archive for your project 
         project.ini      # Project specific settings go in here
 
-### Setting up the archive 
+# Setting up the archive 
 Every project has a different structure. 
 Because you probably do not want to change the whole structure of your projects just to be able to use this archiving program, the aim is to make it as generic as possible.
 Nevertheless, some basic assumptions on the project structure have been made.
+
+## An example project
 But first, let's see how to set up the archive for a very simple example project.
 
 This hypothetical example project is located in
@@ -50,22 +51,15 @@ Instead, it is your responsibility to backup these files appropriately, e.g on a
 The archiving program will only store hashes for these files and when an experiment is restored, it will verify the identity of those files by comparing hashes. 
 One **major assumption** at this point is that all _input data_ are located somewhere under this one directory. 
 
-We set up the 'project.ini' file to reflect this structure:
+## Setting up the project.ini file
+The 'project.ini' file is interpreted with the [configparser](https://docs.python.org/3.7/library/configparser.html?highlight=configparser#module-configparser) module. 
+### Options
+General options go in the section option: 
 
     [options]
     do-git-checkout = true
     do-build = true
     build-command = ./build.sh
-
-    [paths]
-    git-path=/home/path/to/project/
-    top-path=${git-path}
-    build-path=${top-path}build/
-    input-data-path=/home/path/to/project/
-    output-data-path=${top-path}out/
-
-This file is interpreted with the [configparser](https://docs.python.org/3.7/library/configparser.html?highlight=configparser#module-configparser) module. 
-General options go in the section option. 
 
 Of course the source code is versioned with git and we set 'do-git-checkout' to 'true' accordingly.
 
@@ -78,6 +72,16 @@ Note how we only specified the path of the build command **relative** to the bui
 The program will look for this command (and also execute it) in the directory specified by 'build-path'.
 
 This brings us to the section 'paths' which holds all the structure information about the project.
+  
+### Paths
+We set up the 'paths' section in the 'project.ini' file to reflect the project structure. 
+
+    [paths]
+    git-path=/home/path/to/project/
+    top-path=${git-path}
+    build-path=${top-path}build/
+    input-data-path=/home/path/to/data/
+    output-data-path=${top-path}out/
 
 **Note:** All these paths should be given as **absolute** paths.
 The [interpolation syntax](https://docs.python.org/3.7/library/configparser.html?highlight=extendedinterpolation#configparser.ExtendedInterpolation) of the configparser module can(and should) be used to make the project structure more apparent and avoid copy-paste errors.
@@ -85,6 +89,8 @@ The [interpolation syntax](https://docs.python.org/3.7/library/configparser.html
 * 'git-path': The archiving program will perform all git operations(checking out a version, checking if the repo is clean) in this directory
 * 'top-path': This is set to the root of the project. In this example, it is identical to the 'git-path', but this need not be the case.  
 * 'build-path': The build command is given relative to this directory and also executed from here. Also the main program is executed from here.
-* 'input-data-path': One **major assumption** at this point is that all _input data_ are located somewhere under one directory. This directory does not need to be inside the 
+* 'input-data-path': Paths to all large input data files are given relative to this directory
+* 'output-data-path': All program output lands in this directory. 
 
-## Project Setup
+We are still not quite ready to go. The archiving program needs to have a list of _parameter files_ and a list of _input data files_. 
+

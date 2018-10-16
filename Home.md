@@ -1,1 +1,1 @@
-[How to set up the archiving program for a project](j)
+[How to set up the archiving program for a project](https://github.com/gcorbin/archive-computational-experiments/wiki/Setting-up-the-archiving-program)

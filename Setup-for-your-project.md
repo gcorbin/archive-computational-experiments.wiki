@@ -31,15 +31,24 @@ Inside we see the following structure:
     build/                   # build system and executables
         build.sh             # builds the executable do-stuff.exe from src/, (could be a makefile or anything else)
         do-stuff.exe         # an executable, (there could be more)
-    data/                    # large data that your program depends on (can be meshes, measurements, ...)
-        large-file-a.dat
-        large-file-b.dat
     out/                     # output of do-stuff goes in here
     src/                     # source code
         do-stuff.cpp         # source code for the executable do-stuff.exe
     param/                   # parameters to the executable (the program knows where to look for them)
         parameters.txt
         more-parameters.txt  
+
+Also, somewhere else, there is a directory
+   
+    /home/path/to/data/     # large data that your program depends on (can be meshes, measurements, ...)
+        large-file-a.dat
+        large-file-b.dat
+
+where all large data files for this project are stored. 
+These could be huge files on the order of GB that you do not want to be under version control and that are even too big to copy them into the archive every time an experiment is archived.
+Instead, it is your responsibility to backup these files appropriately, e.g on an external disk or a server.
+The archiving program will only store hashes for these files and when an experiment is restored, it will verify the identity of those files by comparing hashes. 
+One **major assumption** at this point is that all _input data_ are located somewhere under this one directory. 
 
 We set up the 'project.ini' file to reflect this structure:
 
@@ -70,5 +79,12 @@ The program will look for this command (and also execute it) in the directory sp
 
 This brings us to the section 'paths' which holds all the structure information about the project.
 
+**Note:** All these paths should be given as **absolute** paths.
+The [interpolation syntax](https://docs.python.org/3.7/library/configparser.html?highlight=extendedinterpolation#configparser.ExtendedInterpolation) of the configparser module can(and should) be used to make the project structure more apparent and avoid copy-paste errors.
+
+* 'git-path': The archiving program will perform all git operations(checking out a version, checking if the repo is clean) in this directory
+* 'top-path': This is set to the root of the project. In this example, it is identical to the 'git-path', but this need not be the case.  
+* 'build-path': The build command is given relative to this directory and also executed from here. Also the main program is executed from here.
+* 'input-data-path': One **major assumption** at this point is that all _input data_ are located somewhere under one directory. This directory does not need to be inside the 
 
 ## Project Setup

@@ -39,18 +39,6 @@ Inside we see the following structure:
         parameters.txt
         more-parameters.txt  
 
-Also, somewhere else, there is a directory
-   
-    /home/path/to/data/     # large data that your program depends on (can be meshes, measurements, ...)
-        large-file-a.dat
-        large-file-b.dat
-
-where all large data files for this project are stored. 
-These could be huge files on the order of GB that you do not want to be under version control and that are even too big to copy them into the archive every time an experiment is archived.
-Instead, it is your responsibility to backup these files appropriately, e.g on an external disk or a server.
-The archiving program will only store hashes for these files and when an experiment is restored, it will verify the identity of those files by comparing hashes. 
-One **major assumption** at this point is that all _input data_ are located somewhere under this one directory. 
-
 ## Setting up the project.ini file
 The 'project.ini' file is interpreted with the [configparser](https://docs.python.org/3.7/library/configparser.html?highlight=configparser#module-configparser) module. 
 ### Options
@@ -80,7 +68,6 @@ We set up the 'paths' section in the 'project.ini' file to reflect the project s
     git-path=/home/path/to/project/
     top-path=${git-path}
     build-path=${top-path}build/
-    input-data-path=/home/path/to/data/
     output-data-path=${top-path}out/
 
 **Note:** All these paths should be given as **absolute** paths.
@@ -89,7 +76,6 @@ The [interpolation syntax](https://docs.python.org/3.7/library/configparser.html
 * 'git-path': The archiving program will perform all git operations(checking out a version, checking if the repo is clean) in this directory
 * 'top-path': This is set to the root of the project. In this example, it is identical to the 'git-path', but this need not be the case.  
 * 'build-path': The build command is given relative to this directory and also executed from here. Also the main program is executed from here.
-* 'input-data-path': Paths to all large input data files are given relative to this directory
 * 'output-data-path': All program output lands in this directory. 
 
 We are still not quite ready to go. The archiving program needs to have a list of _parameter files_ and a list of _input data files_. 
@@ -119,4 +105,82 @@ In our example project, we have two parameter files: 'parameters.txt' and 'more-
 
     param/parameters.txt
     param/more-parameters.txt
+
+
+### Input data files
+Input data files are potentially huge files on the order of GB that you do not want to be under version control.
+They are even too big to copy them into the archive every time an experiment is archived.
+Instead, it is your responsibility to backup these files appropriately, e.g on an external disk or a server.
+The archiving program will only store hashes for these files and when an experiment is restored, it will verify the identity of those files by comparing hashes. 
+
+Any hash algorithm from the [hashlib](https://docs.python.org/3.7/library/hashlib.html?highlight=hashlib#module-hashlib) module can be used. 
+We want to use the 'sha256' algorithm and therfore add 
+
+    hash-algorithm = sha256
+
+to the 'options' section of 'project.ini'.
+If in the future a weakness of this algorithm is exposed, we can adapt and use a more secure one.
+
+**Note:** Because the algorithm is stored together with the hashes, changing the algorithm will not break previous experiments.
+
+One **major assumption** at this point is that all _input data_ are located somewhere under this one directory. 
+Let's say that this directory is  
+   
+    /home/path/to/data/    
+        large-file-a.dat
+        large-file-b.dat
+
+We add two lines to the 'paths' section of 'project.ini':
+
+    input-data-path = /home/path/to/data/
+    get-input-files = ${top-path}input-files.py
+
+The first line simply defines the top level directory for all input data.
+The second line defines the location of a python script. 
+It is your responsibility to write this script for your project. 
+This may be a bit ugly and complicated compared to simply reading a list from a file, like it is done for parameters. 
+But there is a good reason for it: 
+_Which data files the program needs, can depend on the parameters_. 
+If there only was a simple list file, every time you want to change the input data files, you also need to update the list file. 
+This is cumbersome and error-prone. 
+
+If all you want is a simple list, then you can always use a script like this:
+
+    def getFilesToHash():
+        return ['large-file-a.dat', 'large-file-b.dat']
+
+Modify this to suit the project. The file must define a function 'getFilesToHash()' that returns a list of strings. Each string is interpreted as a relative path to a data file, relative to the 'input-data-path'.  
+
+### Last command
+There is one last thing to do. 
+Put the line 
+
+    last-command=${build-path}last-command
+
+in the 'paths' section of the 'project.ini'. 
+This option tells the archiving program where to store the arguments and return status for the last run command. 
+Again, the file can be located anywhere and named anything. 
+Here we decided to put it into the build directory and name it 'last-command'. 
+
+### The complete 'project.ini' file
+
+    [options]
+    do-git-checkout = true
+    do-build = true
+    build-command = ./build.sh
+    hash-algorithm = sha256
+
+    [paths]
+    git-path=/home/path/to/project/
+    top-path=${git-path}
+    build-path=${top-path}build/
+    output-data-path=${top-path}out/
+    parameter-list=${top-path}parameter-list.txt
+    input-data-path=/home/path/to/data/
+    get-input-files=${top-path}input-files.py
+    last-command=${build-path}last-command
+
+
+
+
 

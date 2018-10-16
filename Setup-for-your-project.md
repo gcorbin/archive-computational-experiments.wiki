@@ -151,6 +151,29 @@ If all you want is a simple list, then you can always use a script like this:
 
 Modify this to suit the project. The file must define a function 'getFilesToHash()' that returns a list of strings. Each string is interpreted as a relative path to a data file, relative to the 'input-data-path'.  
 
+### Portability of experiments and data
+What happens when we try to reproduce an experiment on another computer? 
+The paths may all be different, so we need to change the paths in 'project.ini' accordingly.
+There is one problem though: How does the project executable know, where to look for the data files?
+* We cannot hard-code the data path into the source code, because restoring an experiment will check out the appropriate version of the source code, where the path was hard-coded to the original computer. 
+* We cannot give the path as a recorded command line option to the project executable, because those options are also restored.
+
+There are basically two solutions: 
+1. The project is structured such that input data are always found in some constant path relative to the project. This works in principle, but only if input data can be copied around (i.e. if it is not too big)
+2. The project executable takes a named argument for the data path. For example, if this option is named --data-path we add the line 
+
+    append-arguments = --data-path=/home/path/to/data/
+
+to the 'options' section. 
+With the append-arguments option any arguments can be appended to the argument list before running the project executable. 
+If we now want to reproduce an experiment on another computer, where data are located in '/a/different/path/to/data/'
+we only need to change the line above to
+
+    append-arguments = --data-path=/a/different/path/to/data/
+
+Of course any arguments can be appended with this option. 
+But please be **careful**: Specifying more options here than absolutely needed can harm reproducibility of experiments. 
+
 ### Last command
 There is one last thing to do. 
 Put the line 

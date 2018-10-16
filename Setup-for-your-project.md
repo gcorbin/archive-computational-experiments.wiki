@@ -41,5 +41,34 @@ Inside we see the following structure:
         parameters.txt
         more-parameters.txt  
 
+We set up the 'project.ini' file to reflect this structure:
+
+    [options]
+    do-git-checkout = true
+    do-build = true
+    build-command = ./build.sh
+
+    [paths]
+    git-path=/home/path/to/project/
+    top-path=${git-path}
+    build-path=${top-path}build/
+    input-data-path=/home/path/to/project/
+    output-data-path=${top-path}out/
+
+This file is interpreted with the [configparser](https://docs.python.org/3.7/library/configparser.html?highlight=configparser#module-configparser) module. 
+General options go in the section option. 
+
+Of course the source code is versioned with git and we set 'do-git-checkout' to 'true' accordingly.
+
+Because the project is written in C++, we need to compile the executable every time the code has changed and therefore set 'do-build' to 'true'.
+Our 'build system' is a simple shell script. 
+The setting 'build-command=./build.sh' tells the archiving program to execute it every time an experiment is restored. Even for much more complex projects, it is **assumed** that everything can be built with a single command.
+This is not a real restriction, because especially for larger projects it is a good idea to have a functioning build system. 
+
+Note how we only specified the path of the build command **relative** to the build directory.
+The program will look for this command (and also execute it) in the directory specified by 'build-path'.
+
+This brings us to the section 'paths' which holds all the structure information about the project.
+
 
 ## Project Setup

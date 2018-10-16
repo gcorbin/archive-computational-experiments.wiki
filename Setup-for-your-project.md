@@ -123,7 +123,7 @@ If in the future a weakness of this algorithm is exposed, we can adapt and use a
 
 **Note:** Because the algorithm is stored together with the hashes, changing the algorithm will not break previous experiments.
 
-One **major assumption** at this point is that all _input data_ are located somewhere under this one directory. 
+One **major assumption** at this point is that all _input data_ are located somewhere under one directory. 
 Let's say that this directory is  
    
     /home/path/to/data/    
@@ -136,11 +136,11 @@ We add two lines to the 'paths' section of 'project.ini':
     get-input-files = ${top-path}input-files.py
 
 The first line simply defines the top level directory for all input data.
-The second line defines the location of a python script. 
+The second line defines the location of a **python script**. 
 It is your responsibility to write this script for your project. 
 This may be a bit ugly and complicated compared to simply reading a list from a file, like it is done for parameters. 
 But there is a good reason for it: 
-_Which data files the program needs, can depend on the parameters_. 
+_Which data files the program needs can depend on the parameters_. 
 If there only was a simple list file, every time you want to change the input data files, you also need to update the list file. 
 This is cumbersome and error-prone. 
 

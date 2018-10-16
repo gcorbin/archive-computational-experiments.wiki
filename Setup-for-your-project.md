@@ -5,18 +5,18 @@ Each of those archives has a separate folder in the same directory as the main p
 The folder name is the _archive name_.
 The archiving program expects a file named 'project.ini' in the archive directory, where all the project specific settings and paths are stored.
 
-Let's say you have a project called 'some-project' that you want to archive. 
+Let's say we have a project called 'some-project' that we want to archive. 
 First, create a new folder 'some-project' in the program directory and in this folder create a 'project.ini' file. 
 The directory should look like this:
 
     ace.py               # The main executable
     experimentarchiver/  # The experimentarchiver module
-    some-project/        # Archive for your project 
+    some-project/        # Archive for our project 
         project.ini      # Project specific settings go in here
 
 # Setting up the archive 
 Every project has a different structure. 
-Because you probably do not want to change the whole structure of your projects just to be able to use this archiving program, the aim is to make it as generic as possible.
+Because we probably do not want to change the whole structure of our projects just to be able to use this archiving program, the aim is to make it as generic as possible.
 Nevertheless, some basic assumptions on the project structure have been made.
 
 ## An example project
@@ -83,14 +83,14 @@ We are still not quite ready to go. The archiving program needs to have a list o
 ### Parameter files
 Parameter files are typically simple text files or *.ini files that hold the program configuration. 
 This could be physical constants, program options, paths to data files, ...
-While experimenting with your project, you probably change them a lot. 
+While experimenting with our project, we probably change them a lot. 
 Parameter files are **small**, i.e. on the order of a few KB. 
 In the context of this archiving program, this means two things:
 1. Parameter files will be **copied** to and from the archive.
 2. Even if parameter files are under version control, they are not considered part of the source code and therefore are excluded when checking if the repository is clean. This prevents frequent changes to those files to clutter the commit history.
 
-To tell the archiving program which files are parameters, create a file 'parameter-list.txt' in your project and put it under version control.  
-Actually, this file can be named anything you want and be placed anywhere in your project. 
+To tell the archiving program which files are parameters, we create a file 'parameter-list.txt' in our project and put it under version control.  
+Actually, this file can be named anything we want and be placed anywhere in our project. 
 We simply need to put another line in the 'paths' section of our 'project.ini':
 
     [paths]
@@ -108,9 +108,9 @@ In our example project, we have two parameter files: 'parameters.txt' and 'more-
 
 
 ### Input data files
-Input data files are potentially huge files on the order of GB that you do not want to be under version control.
+Input data files are potentially huge files on the order of GB that we do not want to be under version control.
 They are even too big to copy them into the archive every time an experiment is archived.
-Instead, it is your responsibility to backup these files appropriately, e.g on an external disk or a server.
+Instead, it is our responsibility to backup these files appropriately, e.g on an external disk or a server.
 The archiving program will only store hashes for these files and when an experiment is restored, it will verify the identity of those files by comparing hashes. 
 
 Any hash algorithm from the [hashlib](https://docs.python.org/3.7/library/hashlib.html?highlight=hashlib#module-hashlib) module can be used. 
@@ -137,19 +137,19 @@ We add two lines to the 'paths' section of 'project.ini':
 
 The first line simply defines the top level directory for all input data.
 The second line defines the location of a **python script**. 
-It is your responsibility to write this script for your project. 
+It is our responsibility to write this script for our project. 
 This may be a bit ugly and complicated compared to simply reading a list from a file, like it is done for parameters. 
 But there is a good reason for it: 
 _Which data files the program needs can depend on the parameters_. 
-If there only was a simple list file, every time you want to change the input data files, you also need to update the list file. 
+If there only was a simple list file, every time we wanted to change the input data files, we also needed to update the list file. 
 This is cumbersome and error-prone. 
 
-If all you want is a simple list, then you can always use a script like this:
+If all we want is a simple list, then the script is as simple this:
 
     def getFilesToHash():
         return ['large-file-a.dat', 'large-file-b.dat']
 
-Modify this to suit the project. The file must define a function 'getFilesToHash()' that returns a list of strings. Each string is interpreted as a relative path to a data file, relative to the 'input-data-path'.  
+This can be modified to suit the project. The file must define a function 'getFilesToHash()' that returns a list of strings. Each string is interpreted as a relative path to a data file, relative to the 'input-data-path'.  
 
 ### Portability of experiments and data
 What happens when we try to reproduce an experiment on another computer? 
@@ -176,7 +176,7 @@ But please be **careful**: Specifying more options here than absolutely needed c
 
 ### Last command
 There is one last thing to do. 
-Put the line 
+We put the line 
 
     last-command=${build-path}last-command
 

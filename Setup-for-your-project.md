@@ -25,7 +25,21 @@ This hypothetical example project is located in
 
     /home/path/to/project/
 
-
+Inside we see the following structure:
+    
+    .git/                    # everything in here belongs to the project
+    build/                   # build system and executables
+        build.sh             # builds the executable do-stuff.exe from src/, (could be a makefile or anything else)
+        do-stuff.exe         # an executable, (there could be more)
+    data/                    # large data that your program depends on (can be meshes, measurements, ...)
+        large-file-a.dat
+        large-file-b.dat
+    out/                     # output of do-stuff goes in here
+    src/                     # source code
+        do-stuff.cpp         # source code for the executable do-stuff.exe
+    param/                   # parameters to the executable (the program knows where to look for them)
+        parameters.txt
+        more-parameters.txt  
 
 
 ## Project Setup

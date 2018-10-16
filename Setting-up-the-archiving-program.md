@@ -194,6 +194,7 @@ Here we decided to put it into the build directory and name it 'last-command'.
     do-build = true
     build-command = ./build.sh
     hash-algorithm = sha256
+    append-arguments = --data-path=/home/path/to/data/
 
     [paths]
     git-path=/home/path/to/project/

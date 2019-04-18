@@ -47,9 +47,12 @@ General options go in the section option:
     [options]
     do-git-checkout = true
     do-build = true
+    do-record-outputs = true
     build-command = ./build.sh
 
 Of course the source code is versioned with git and we set 'do-git-checkout' to 'true' accordingly.
+
+We can also choose the default setting for outputs. If 'do-record-outputs' is true, the archiving program will monitor changes in the output directory and copy all changed files to the archive. 
 
 Because the project is written in C++, we need to compile the executable every time the code has changed and therefore set 'do-build' to 'true'.
 Our 'build system' is a simple shell script. 
@@ -192,6 +195,7 @@ Here we decided to put it into the build directory and name it 'last-command'.
     [options]
     do-git-checkout = true
     do-build = true
+    do-record-outputs = true
     build-command = ./build.sh
     hash-algorithm = sha256
     append-arguments = --data-path=/home/path/to/data/

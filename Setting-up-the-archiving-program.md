@@ -9,8 +9,8 @@ Let's say we have a project called 'some-project' that we want to archive.
 First, create a new folder 'some-project' in the program directory and in this folder create a 'project.ini' file. 
 The directory should look like this:
 
-    ace.py               # The main executable
-    experimentarchiver/  # The experimentarchiver module
+    Archivist.py         # The main executable
+    Beholding/           # The module for the Archivist
     some-project/        # Archive for our project 
         project.ini      # Project specific settings go in here
 
@@ -48,11 +48,12 @@ General options go in the section option:
     do-git-checkout = true
     do-build = true
     do-record-outputs = true
+    do-record-console = true  
     build-command = ./build.sh
 
 Of course the source code is versioned with git and we set 'do-git-checkout' to 'true' accordingly.
 
-We can also choose the default setting for outputs. If 'do-record-outputs' is true, the archiving program will monitor changes in the output directory and copy all changed files to the archive. 
+We can also choose the default setting for outputs. If 'do-record-outputs' is true, the archiving program will monitor changes in the output directory and copy all changed files to the archive. If 'do-record-console' is true, also the command line output will be monitored and stored in a file. 
 
 Because the project is written in C++, we need to compile the executable every time the code has changed and therefore set 'do-build' to 'true'.
 Our 'build system' is a simple shell script. 
@@ -72,14 +73,16 @@ We set up the 'paths' section in the 'project.ini' file to reflect the project s
     top-path=${git-path}
     build-path=${top-path}build/
     output-data-path=${top-path}out/
+    console-log=${output-data-path}console.log
 
-**Note:** All these paths should be given as **absolute** paths.
+**Note:**  Paths can be be given as absolute or relative paths (in older versions of the Archivist, only **absolute** paths are supported)
 The [interpolation syntax](https://docs.python.org/3.7/library/configparser.html?highlight=extendedinterpolation#configparser.ExtendedInterpolation) of the configparser module can(and should) be used to make the project structure more apparent and avoid copy-paste errors.
 
 * 'git-path': The archiving program will perform all git operations(checking out a version, checking if the repo is clean) in this directory
 * 'top-path': This is set to the root of the project. In this example, it is identical to the 'git-path', but this need not be the case.  
 * 'build-path': The build command is given relative to this directory and also executed from here. Also the main program is executed from here.
 * 'output-data-path': All program output lands in this directory. 
+* 'console-log': If the console output is saved (with the 'do-record-console = true' option), this specifies the file where to save the log. If the file is placed in the output path, the Archivist will automatically record it together with all other outputs.
 
 We are still not quite ready to go. The archiving program needs to have a list of _parameter files_ and a list of _input data files_. 
 
@@ -149,10 +152,10 @@ This is cumbersome and error-prone.
 
 If all we want is a simple list, then the script is as simple this:
 
-    def getFilesToHash():
+    def get_input_data_files():
         return ['large-file-a.dat', 'large-file-b.dat']
 
-This can be modified to suit the project. The file must define a function 'getFilesToHash()' that returns a list of strings. Each string is interpreted as a relative path to a data file, relative to the 'input-data-path'.  
+This can be modified to suit the project. The file must define a function 'get_input_data_files()' that returns a list of strings. Each string is interpreted as a relative path to a data file, relative to the 'input-data-path'.  
 
 ### Portability of experiments and data
 What happens when we try to reproduce an experiment on another computer? 
@@ -196,6 +199,7 @@ Here we decided to put it into the build directory and name it 'last-command'.
     do-git-checkout = true
     do-build = true
     do-record-outputs = true
+    do-record-console = true
     build-command = ./build.sh
     hash-algorithm = sha256
     append-arguments = --data-path=/home/path/to/data/
@@ -205,6 +209,7 @@ Here we decided to put it into the build directory and name it 'last-command'.
     top-path=${git-path}
     build-path=${top-path}build/
     output-data-path=${top-path}out/
+    console-log=${output-data-path}console.log
     parameter-list=${top-path}parameter-list.txt
     input-data-path=/home/path/to/data/
     get-input-files=${top-path}input-files.py
